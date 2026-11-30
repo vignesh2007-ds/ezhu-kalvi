@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ezhu Kalvi</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b2545'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='%2310b981' font-family='Arial' font-weight='bold'>E</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--text:#14213d;--mute:#6b7685;--line:#e3e7ee;--navy:#0b2545;--green:#10b981;--red:#e5484d;--amber:#d98e04}
+[data-theme=dark]{--bg:#0d1520;--card:#15202e;--text:#e8edf4;--mute:#92a0b3;--line:#263446;--navy:#1d3b66}
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+label{display:block;font-size:12px;color:var(--mute)}label input,label select{margin-top:4px;color:var(--text)}
+button{cursor:pointer;border:0;border-radius:8px;padding:9px 14px;background:var(--navy);color:#fff;font-weight:500}
+button.g{background:var(--green)}button.o{background:transparent;color:var(--text);border:1px solid var(--line)}button.r{background:var(--red)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.app{display:flex;min-height:100vh}
+aside{width:210px;background:var(--navy);color:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+aside h1{font-size:19px;margin:0 8px;color:#fff}aside small{margin:0 8px 16px;color:#8fe3c3;font-size:10px;letter-spacing:.06em}
+aside button{background:transparent;text-align:left;color:#cdd7e6;padding:10px 12px}
+aside button.on{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 3px 0 var(--green)}
+aside .sp{flex:1}
+main{flex:1;padding:22px;min-width:0}
+h2{margin:0 0 16px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat b{display:block;font-size:22px;margin-top:4px}.stat span{color:var(--mute);font-size:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.bar>*{width:auto;flex:1;min-width:130px}.bar button{flex:0 0 auto}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-weight:500;font-size:12px}
+.tag{padding:2px 8px;border-radius:20px;font-size:11px;background:var(--line)}.tag.m{background:#dbeafe;color:#1e40af}.tag.e{background:#fef3c7;color:#92400e}
+.ok{color:var(--green)}.bad{color:var(--red)}.void{text-decoration:line-through;opacity:.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .full{grid-column:1/-1}
+#modalwrap{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:14px;z-index:9}
+.modal{background:var(--card);border-radius:14px;padding:20px;width:100%;max-width:520px;max-height:92vh;overflow:auto}
+#toast{position:fixed;bottom:18px;right:18px;background:var(--navy);color:#fff;padding:11px 16px;border-radius:10px;display:none;z-index:99;border-left:4px solid var(--green)}
+#toast.err{border-color:var(--red)}
+.login{max-width:340px;margin:12vh auto;text-align:center}.login .card{display:grid;gap:12px;text-align:left}
+.pbtn{padding:6px 12px;background:var(--line);color:var(--text)}.pbtn.P{background:var(--green);color:#fff}.pbtn.A{background:var(--red);color:#fff}.pbtn.L{background:var(--amber);color:#fff}
+.rc{border:2px solid var(--navy);padding:16px;border-radius:6px;color:#000;background:#fff}
+.rc h3{margin:0;text-align:center;color:#0b2545;font-size:20px}.rc p{margin:0 0 10px;text-align:center;font-size:10px;letter-spacing:.08em;color:#059669}
+.rc table td{border:0;padding:3px 0;color:#000}.rc td:first-child{color:#555;width:42%}
+@media(max-width:760px){.app{flex-direction:column}aside{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;padding:10px}aside small,aside .sp{display:none}aside h1{margin:0 8px 0 0}aside button{padding:7px 10px}main{padding:14px}.grid{grid-template-columns:1fr}}
+@media print{body>*:not(#modalwrap){display:none!important}#modalwrap{position:static;background:none;display:block!important;padding:0}.modal{box-shadow:none;max-width:none;padding:0}.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="modalwrap"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const SES={MORNING:'Morning',EVENING:'Evening'};
+let db=JSON.parse(localStorage.getItem('ezhu')||'null')||{students:[],att:{},pay:[],exp:[],seq:{stu:0,rec:0},pw:null,theme:'light'};
+const save=()=>localStorage.setItem('ezhu',JSON.stringify(db));
+document.documentElement.dataset.theme=db.theme;
+let view='dash';
+
+function toast(m,err){const t=$('#toast');t.textContent=m;t.className=err?'err':'';t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2600)}
+function modal(h){$('#modal').innerHTML=h;$('#modalwrap').style.display='flex'}
+function closeModal(){$('#modalwrap').style.display='none'}
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ezhu:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+/* ---------- login ---------- */
+function loginScreen(){
+  const first=!db.pw;
+  $('#root').innerHTML=`<div class="login"><h1 style="color:var(--navy);margin:0">EZHU KALVI</h1><p style="color:var(--green);letter-spacing:.08em;font-size:11px">RISE THROUGH EDUCATION</p>
+  <div class="card"><b>${first?'Create your password':'Sign in'}</b>
+  <input id="pw" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+  <button class="g" onclick="doLogin()">${first?'Save and enter':'Sign in'}</button></div></div>`;
+}
+async function doLogin(){
+  const v=$('#pw').value;
+  if(v.length<6)return toast('Use at least 6 characters',1);
+  const h=await sha(v);
+  if(!db.pw){db.pw=h;save()}
+  else if(db.pw!==h)return toast('Wrong password',1);
+  sessionStorage.ok=1;shell();
+}
+
+/* ---------- shell ---------- */
+const NAV=[['dash','Dashboard'],['stu','Students'],['att','Attendance'],['fee','Fees'],['exp','Expenses'],['set','Backup']];
+function shell(){
+  $('#root').innerHTML=`<div class="app"><aside><h1>EZHU KALVI</h1><small>RISE THROUGH EDUCATION</small>
+  ${NAV.map(([k,n])=>`<button id="n_${k}" onclick="go('${k}')">${n}</button>`).join('')}<div class="sp"></div>
+  <button onclick="theme()">Light / Dark</button><button onclick="sessionStorage.clear();loginScreen()">Sign out</button></aside><main id="main"></main></div>`;
+  go(view);
+}
+function theme(){db.theme=db.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=db.theme;save()}
+function go(v){view=v;document.querySelectorAll('aside button').forEach(b=>b.classList.toggle('on',b.id==='n_'+v));
+  ({dash,stu,att,fee,exp,set})[v]()}
+
+/* ---------- helpers ---------- */
+const active=()=>db.students.filter(s=>s.status==='ACTIVE');
+const paid=(sid,s,m)=>db.pay.filter(p=>p.sid===sid&&p.s===s&&p.m===m).reduce((a,p)=>a+p.amt,0);
+const due=(st,e,m)=>Math.max(e.fee-paid(st.id,e.s,m),0);
+const tag=s=>`<span class="tag ${s==='MORNING'?'m':'e'}">${SES[s]}</span>`;
+function words(n){
+  const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  const two=x=>x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:'');
+  const three=x=>(x>=100?a[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'');
+  let o='';const cr=Math.floor(n/1e7);n%=1e7;const lk=Math.floor(n/1e5);n%=1e5;const th=Math.floor(n/1e3);n%=1e3;
+  if(cr)o+=three(cr)+' Crore ';if(lk)o+=two(lk)+' Lakh ';if(th)o+=two(th)+' Thousand ';if(n)o+=three(n);
+  return (o.trim()||'Zero')+' Rupees Only';
+}
+
+/* ---------- dashboard ---------- */
+function dash(){
+  const m=ymd().slice(0,7),t=ymd(),A=active();
+  const cnt=k=>A.filter(s=>s.enrol.some(e=>e.s===k)).length;
+  const att=(k,st)=>Object.entries(db.att).filter(([key,v])=>key.startsWith(t+'|'+k)&&v===st).length;
+  let pend=0;A.forEach(s=>s.enrol.forEach(e=>pend+=due(s,e,m)));
+  const coll=db.pay.filter(p=>p.m===m||p.date.startsWith(m)).filter(p=>p.date.startsWith(m)).reduce((a,p)=>a+p.amt,0);
+  const ex=db.exp.filter(e=>!e.void&&e.date.startsWith(m)).reduce((a,e)=>a+e.amt,0);
+  const S=(l,v,c='')=>`<div class="card stat"><span>${l}</span><b class="${c}">${v}</b></div>`;
+  const recent=[...db.pay].reverse().slice(0,6);
+  $('#main').innerHTML=`<h2>Dashboard</h2><div class="stats">
+  ${S('Total students',db.students.length)}${S('Active students',A.length)}${S('Morning students',cnt('MORNING'))}${S('Evening students',cnt('EVENING'))}
+  ${S('Present today (Morning)',att('MORNING','P'),'ok')}${S('Absent today (Morning)',att('MORNING','A'),'bad')}
+  ${S('Present today (Evening)',att('EVENING','P'),'ok')}${S('Absent today (Evening)',att('EVENING','A'),'bad')}
+  ${S('Collected this month',inr(coll),'ok')}${S('Pending this month',inr(pend),'bad')}${S('Expenses this month',inr(ex))}${S('Net this month',inr(coll-ex),coll-ex<0?'bad':'ok')}</div>
+  <div class="card"><b>Recent payments</b><div class="tw"><table><tr><th>Receipt</th><th>Student</th><th>Amount</th><th>Date</th></tr>
+  ${recent.map(p=>`<tr><td>${p.rec}</td><td>${esc(nm(p.sid))}</td><td>${inr(p.amt)}</td><td>${p.date}</td></tr>`).join('')||'<tr><td colspan=4>No payments yet.</td></tr>'}</table></div></div>`;
+}
+const nm=id=>(db.students.find(s=>s.id===id)||{}).name||'—';
+
+/* ---------- students ---------- */
+function stu(){
+  $('#main').innerHTML=`<h2>Students</h2><div class="bar"><input id="q" placeholder="Search name, ID or phone" oninput="stuRows()">
+  <select id="fc" onchange="stuRows()"><option value="">All classes</option>${[6,7,8,9,10,11,12].map(c=>`<option>${c}</option>`).join('')}</select>
+  <select id="fs" onchange="stuRows()"><option value="">All sessions</option><option value="MORNING">Morning</option><option value="EVENING">Evening</option></select>
+  <select id="fa" onchange="stuRows()"><option value="ACTIVE">Active</option><option value="ARCHIVED">Archived</option></select>
+  <button class="g" onclick="editStu()">Add student</button></div><div class="card tw" id="rows"></div>`;
+  stuRows();
+}
+function stuRows(){
+  const q=$('#q').value.toLowerCase(),c=$('#fc').value,s=$('#fs').value,a=$('#fa').value;
+  const L=db.students.filter(x=>x.status===a&&(!c||x.cls==c)&&(!s||x.enrol.some(e=>e.s===s))&&(!q||(x.name+x.code+x.phone).toLowerCase().includes(q)));
+  $('#rows').innerHTML=`<table><tr><th>ID</th><th>Name</th><th>Class</th><th>Sessions</th><th>Phone</th><th></th></tr>
+  ${L.map(x=>`<tr><td>${x.code}</td><td>${esc(x.name)}</td><td>${x.cls} (${x.board})</td><td>${x.enrol.map(e=>tag(e.s)+' '+inr(e.fee)).join(' ')}</td><td>${esc(x.phone)}</td>
+  <td><button class="o" onclick="editStu('${x.id}')">Edit</button> <button class="o" onclick="archive('${x.id}')">${x.status==='ACTIVE'?'Archive':'Restore'}</button></td></tr>`).join('')||'<tr><td colspan=6>No students found. Add one to begin.</td></tr>'}</table>`;
+}
+function editStu(id){
+  const s=db.students.find(x=>x.id===id)||{name:'',cls:10,board:'TN',guardian:'',phone:'',school:'',enrol:[]};
+  const en=k=>s.enrol.find(e=>e.s===k);
+  const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${k}" ${k==v?'selected':''}>${l}</option>`).join('');
+  modal(`<h3 style="margin-top:0">${id?'Edit':'Add'} student</h3><div class="grid">
+  <label class="full">Name<input id="f_name" value="${esc(s.name)}"></label>
+  <label>Class<select id="f_cls">${opt([6,7,8,9,10,11,12].map(c=>[c,'Class '+c]),s.cls)}</select></label>
+  <label>Board<select id="f_board">${opt([['TN','Tamil Nadu State Board'],['CBSE','CBSE']],s.board)}</select></label>
+  <label>Parent / guardian<input id="f_g" value="${esc(s.guardian)}"></label>
+  <label>Phone (10 digits)<input id="f_ph" inputmode="numeric" value="${esc(s.phone)}"></label>
+  <label class="full">School<input id="f_sch" value="${esc(s.school)}"></label>
+  <label><input type="checkbox" id="f_m" ${en('MORNING')?'checked':''} style="width:auto"> Morning (class 10, 12)<input id="f_mf" type="number" min="0" placeholder="Monthly fee ₹" value="${en('MORNING')?.fee??''}"></label>
+  <label><input type="checkbox" id="f_e" ${en('EVENING')?'checked':''} style="width:auto"> Evening (class 6–12)<input id="f_ef" type="number" min="0" placeholder="Monthly fee ₹" value="${en('EVENING')?.fee??''}"></label>
+  </div><div class="bar" style="margin:14px 0 0"><button class="g" onclick="saveStu('${id||''}')">Save student</button><button class="o" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveStu(id){
+  const name=$('#f_name').value.trim(),cls=+$('#f_cls').value,ph=$('#f_ph').value.trim();
+  const enrol=[];
+  if($('#f_m').checked)enrol.push({s:'MORNING',fee:+$('#f_mf').value||0});
+  if($('#f_e').checked)enrol.push({s:'EVENING',fee:+$('#f_ef').value||0});
+  if(!name)return toast('Enter the student name',1);
+  if(!/^\d{10}$/.test(ph))return toast('Phone must be 10 digits',1);
+  if(!enrol.length)return toast('Pick at least one session',1);
+  if(enrol.some(e=>e.s==='MORNING')&&![10,12].includes(cls))return toast('Morning tuition is for class 10 and 12 only',1);
+  const d={name,cls,board:$('#f_board').value,guardian:$('#f_g').value.trim(),phone:ph,school:$('#f_sch').value.trim(),enrol};
+  if(id)Object.assign(db.students.find(x=>x.id===id),d);
+  else{db.seq.stu++;db.students.push({...d,id:'s'+Date.now(),code:`EK-${new Date().getFullYear()}-${String(db.seq.stu).padStart(4,'0')}`,status:'ACTIVE',joined:ymd()})}
+  save();closeModal();toast('Student saved');stu();
+}
+function archive(id){const s=db.students.find(x=>x.id===id);s.status=s.status==='ACTIVE'?'ARCHIVED':'ACTIVE';save();toast(s.status==='ARCHIVED'?'Student archived':'Student restored');stuRows()}
+
+/* ---------- attendance ---------- */
+function att(){
+  $('#main').innerHTML=`<h2>Attendance</h2><div class="bar"><input type="date" id="ad" value="${ymd()}" onchange="attRows()">
+  <select id="as" onchange="attRows()"><option value="MORNING">Morning</option><option value="EVENING">Evening</option></select>
+  <select id="ac" onchange="attRows()"><option value="">All classes</option>${[6,7,8,9,10,11,12].map(c=>`<option>${c}</option>`).join('')}</select>
+  <button class="g" onclick="allP()">Mark all present</button></div><div class="card tw" id="rows"></div>`;
+  attRows();
+}
+const attList=()=>{const s=$('#as').value,c=$('#ac').value;return active().filter(x=>x.enrol.some(e=>e.s===s)&&(!c||x.cls==c))};
+function attRows(){
+  const d=$('#ad').value,s=$('#as').value,L=attList();
+  const P=L.filter(x=>db.att[`${d}|${s}|${x.id}`]==='P').length;
+  $('#rows').innerHTML=`<p style="margin-top:0;color:var(--mute)">${L.length} students · ${P} present</p><table><tr><th>Student</th><th>Class</th><th>Status</th></tr>
+  ${L.map(x=>{const v=db.att[`${d}|${s}|${x.id}`];return `<tr><td>${esc(x.name)}</td><td>${x.cls}</td><td>${['P','A','L'].map(k=>`<button class="pbtn ${v===k?k:''}" onclick="mark('${x.id}','${k}')">${{P:'Present',A:'Absent',L:'Leave'}[k]}</button>`).join(' ')}</td></tr>`}).join('')||'<tr><td colspan=3>No students in this session.</td></tr>'}</table>`;
+}
+function mark(id,k){db.att[`${$('#ad').value}|${$('#as').value}|${id}`]=k;save();attRows()}
+function allP(){const d=$('#ad').value,s=$('#as').value;attList().forEach(x=>db.att[`${d}|${s}|${x.id}`]='P');save();attRows();toast('All marked present')}
+
+/* ---------- fees ---------- */
+function fee(){
+  $('#main').innerHTML=`<h2>Fees</h2><div class="card" style="margin-bottom:16px"><div class="grid">
+  <label class="full">Student<select id="p_s" onchange="feeUpd(1)"><option value="">Choose a student</option>${active().map(s=>`<option value="${s.id}">${esc(s.name)} · ${s.code} · Class ${s.cls}</option>`).join('')}</select></label>
+  <label>Session<select id="p_e" onchange="feeUpd()"></select></label>
+  <label>Fee month<input type="month" id="p_m" value="${ymd().slice(0,7)}" onchange="feeUpd()"></label>
+  <div class="full" id="p_due" style="color:var(--mute)">Choose a student to see the balance.</div>
+  <label>Amount ₹<input id="p_a" type="number" min="1"></label>
+  <label>Payment mode<select id="p_mode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank Transfer">Bank Transfer</option></select></label>
+  <label>Reference / transaction ID<input id="p_r"></label><label>Remarks<input id="p_rem"></label></div>
+  <div class="bar" style="margin:14px 0 0"><button class="g" id="pbtn" onclick="payNow(this)">Collect and make receipt</button></div></div>
+  <div class="card tw"><b>Payment history</b><table><tr><th>Receipt</th><th>Date</th><th>Student</th><th>Session</th><th>Month</th><th>Amount</th><th></th></tr>
+  ${[...db.pay].reverse().map(p=>`<tr><td>${p.rec}</td><td>${p.date}</td><td>${esc(nm(p.sid))}</td><td>${tag(p.s)}</td><td>${p.m}</td><td>${inr(p.amt)}</td><td><button class="o" onclick="receipt('${p.rec}')">View receipt</button></td></tr>`).join('')||'<tr><td colspan=7>No payments yet.</td></tr>'}</table></div>`;
+}
+function feeUpd(reset){
+  const st=db.students.find(x=>x.id===$('#p_s').value);
+  if(!st){$('#p_e').innerHTML='';return}
+  if(reset)$('#p_e').innerHTML=st.enrol.map(e=>`<option value="${e.s}">${SES[e.s]} (${inr(e.fee)}/month)</option>`).join('');
+  const e=st.enrol.find(x=>x.s===$('#p_e').value),m=$('#p_m').value;
+  const d=due(st,e,m);
+  $('#p_due').innerHTML=`Monthly fee ${inr(e.fee)} · Paid ${inr(paid(st.id,e.s,m))} · <b class="${d?'bad':'ok'}">Balance ${inr(d)}</b>`;
+  $('#p_a').value=d||'';
+}
+function payNow(btn){
+  const st=db.students.find(x=>x.id===$('#p_s').value);
+  if(!st)return toast('Choose a student',1);
+  const s=$('#p_e').value,m=$('#p_m').value,amt=Math.round(+$('#p_a').value),e=st.enrol.find(x=>x.s===s);
+  if(!m)return toast('Choose the fee month',1);
+  const d=due(st,e,m);
+  if(!(amt>0))return toast('Enter an amount',1);
+  if(amt>d)return toast(`Amount is more than the balance (${inr(d)})`,1);
+  const mode=$('#p_mode').value,ref=$('#p_r').value.trim();
+  if(mode!=='Cash'&&!ref)return toast('Enter the transaction reference',1);
+  btn.disabled=true;
+  db.seq.rec++;
+  const p={rec:`EK/${new Date().getFullYear()}/${String(db.seq.rec).padStart(4,'0')}`,sid:st.id,s,m,amt,mode,ref,rem:$('#p_rem').value.trim(),date:ymd(),prev:d,bal:d-amt};
+  db.pay.push(p);save();toast('Payment saved');fee();receipt(p.rec);
+}
+function receipt(no){
+  const p=db.pay.find(x=>x.rec===no),st=db.students.find(x=>x.id===p.sid);
+  const msg=encodeURIComponent(`Ezhu Kalvi receipt ${p.rec}\n${st.name} – ${SES[p.s]} fee ${p.m}\nPaid ${inr(p.amt)} (${p.mode})\nBalance ${inr(p.bal)}\nThank you.`);
+  const R=(a,b)=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`;
+  modal(`<div class="rc"><h3>EZHU KALVI</h3><p>RISE THROUGH EDUCATION</p><table style="width:100%">
+  ${R('Receipt no',p.rec)}${R('Date',p.date)}${R('Student ID',st.code)}${R('Student',esc(st.name))}${R('Class',st.cls)}${R('Session',SES[p.s])}${R('Fee month',p.m)}
+  ${R('Amount paid',inr(p.amt))}${R('In words',words(p.amt))}${R('Payment mode',p.mode+(p.ref?' · '+esc(p.ref):''))}${R('Previous balance',inr(p.prev))}${R('Remaining balance',inr(p.bal))}</table>
+  <div style="margin-top:34px;text-align:right;font-size:11px;color:#555">Authorised signature ____________</div></div>
+  <div class="bar noprint" style="margin:14px 0 0"><button onclick="window.print()">Print / save PDF</button>
+  <button class="g" onclick="window.open('https://wa.me/91${st.phone}?text=${msg}')">WhatsApp</button><button class="o" onclick="closeModal()">Close</button></div>`);
+}
+
+/* ---------- expenses ---------- */
+function exp(){
+  const L=[...db.exp].reverse();
+  $('#main').innerHTML=`<h2>Expenses</h2><div class="card" style="margin-bottom:16px"><div class="bar">
+  <input type="date" id="x_d" value="${ymd()}"><select id="x_c">${['Salary','Rent','Electricity','Internet','Stationery','Printing','Maintenance','Other'].map(c=>`<option>${c}</option>`).join('')}</select>
+  <input id="x_a" type="number" min="1" placeholder="Amount ₹"><input id="x_n" placeholder="Note"><button class="g" onclick="addExp()">Add expense</button></div></div>
+  <div class="card tw"><table><tr><th>Date</th><th>Category</th><th>Amount</th><th>Note</th><th></th></tr>
+  ${L.map(e=>`<tr class="${e.void?'void':''}"><td>${e.date}</td><td>${e.cat}</td><td>${inr(e.amt)}</td><td>${esc(e.note)}</td><td><button class="o" onclick="voidExp('${e.id}')">${e.void?'Restore':'Void'}</button></td></tr>`).join('')||'<tr><td colspan=5>No expenses yet.</td></tr>'}</table></div>`;
+}
+function addExp(){const a=Math.round(+$('#x_a').value);if(!(a>0))return toast('Enter an amount',1);
+  db.exp.push({id:'x'+Date.now(),date:$('#x_d').value,cat:$('#x_c').value,amt:a,note:$('#x_n').value.trim()});save();toast('Expense added');exp()}
+function voidExp(id){const e=db.exp.find(x=>x.id===id);e.void=!e.void;save();exp()}
+
+/* ---------- backup ---------- */
+function set(){
+  $('#main').innerHTML=`<h2>Backup</h2><div class="card" style="display:grid;gap:12px;max-width:520px">
+  <p style="margin:0;color:var(--mute)">Your data is saved in this browser only. Download a backup every week and keep it safe.</p>
+  <button class="g" onclick="exportDb()">Download backup</button>
+  <label>Restore from a backup file<input type="file" accept=".json" onchange="importDb(this.files[0])"></label>
+  <button class="o" onclick="chPw()">Change password</button>
+  <button class="r" onclick="wipe()">Delete all data</button></div>`;
+}
+function exportDb(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download=`ezhu-kalvi-backup-${ymd()}.json`;a.click()}
+function importDb(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.students||!d.pay)throw 0;
+  if(!confirm('Replace all current data with this backup?'))return;db=d;save();toast('Backup restored');go('dash')}catch{toast('That file is not a valid backup',1)}};r.readAsText(f)}
+async function chPw(){const n=prompt('New password (6+ characters)');if(!n||n.length<6)return toast('Password not changed',1);db.pw=await sha(n);save();toast('Password changed')}
+function wipe(){if(prompt('Type DELETE to erase every student, payment and record on this device')==='DELETE'){const pw=db.pw,th=db.theme;db={students:[],att:{},pay:[],exp:[],seq:{stu:0,rec:0},pw,theme:th};save();toast('All data deleted');go('dash')}}
+
+$('#modalwrap').addEventListener('click',e=>{if(e.target.id==='modalwrap')closeModal()});
+sessionStorage.ok?shell():loginScreen();
+</script>
+</body>
+</html>
